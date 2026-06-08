@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Harakat — Batas Study</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        :root { --toska: #2ab29b; --navy: #1c2d5a; --cream: #fdfaf0; }
+        body { font-family: -apple-system, sans-serif; background: var(--cream); color: var(--navy); }
+        .arabic-word { font-family: 'Scheherazade New', serif; font-size: 68px; }
+        .screen { display: none; } .screen.active { display: block; }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center min-h-screen">
+
+<div id="game-root" class="w-full max-w-md">
+    <div class="screen active" id="screen-welcome">
+        <h1 class="text-2xl font-bold text-center mb-6">Detektif Harakat</h1>
+        <input id="murid-name" class="w-full p-3 mb-4 rounded-xl border border-gray-300" placeholder="Nama Murid..." maxlength="20">
+        
+        <select id="mode-select" class="w-full p-3 mb-6 rounded-xl border border-gray-300">
+            <option value="all">Semua Harakat</option>
+            <option value="kasrah">Mode Latihan: Kasrah</option>
+            <option value="dhommah">Mode Latihan: Dhommah</option>
+        </select>
+        
+        <button onclick="startGame()" class="w-full py-4 bg-[#2ab29b] text-white rounded-xl font-bold">Mulai Misi</button>
+    </div>
+
+    <div class="screen" id="screen-game">
+        <div class="text-center mb-4">Poin: <span id="stat-poin" class="font-bold">0</span></div>
+        <div id="arabic-display" class="arabic-word my-8"></div>
+        <div id="controls" class="grid grid-cols-1 gap-3">
+            <button class="p-4 bg-blue-100 rounded-xl" onclick="handleAnswer('kasrah')">Kasrah ِ</button>
+            <button class="p-4 bg-yellow-100 rounded-xl" onclick="handleAnswer('dhommah')">Dhommah ُ</button>
+            <button class="p-4 bg-gray-100 rounded-xl" onclick="handleAnswer('none')">Tidak ada</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const WORDS = [
+        { arabic: "بِسْمِ", harakat: "kasrah", latin: "Bismi" },
+        { arabic: "كُلَّ", harakat: "dhommah", latin: "Kulla" },
+        { arabic: "خَلَقَ", harakat: "none", latin: "Khalaqa" }
+    ];
+
+    const AudioEngine = {
+        benar: new Audio('./assets/audio/benar.mp3'),
+        salah: new Audio('./assets/audio/salah.mp3'),
+        play: function(type) { this[type].currentTime = 0; this[type].play().catch(() => {}); }
+    };
+
+    let state = { current: 0, poin: 0, mode: 'all', shuffled: [] };
+
+    function startGame() {
+        const mode = document.getElementById('mode-select').value;
+        state.shuffled = WORDS.filter(w => mode === 'all' || w.harakat === mode).sort(() => Math.random() - 0.5);
+        document.getElementById('screen-welcome').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if(state.current >= state.shuffled.length) { alert('Selesai! Poin: ' + state.poin); location.reload(); return; }
+        document.getElementById('arabic-display').textContent = state.shuffled[state.current].arabic;
+    }
+
+    function handleAnswer(choice) {
+        const q = state.shuffled[state.current];
+        if(choice === q.harakat) {
+            state.poin += 10;
+            AudioEngine.play('benar');
+        } else {
+            AudioEngine.play('salah');
+        }
+        state.current++;
+        loadQuestion();
+    }
+</script>
+</body>
+</html>
